@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр внимания — найди фигуру</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="glow glow--1" aria-hidden="true"></div>
+<div class="glow glow--2" aria-hidden="true"></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<div class="app">
+
+  <header class="hud">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/></svg>
+      </span>
+      <span class="brand__text">
+        <strong>Тренажёр внимания</strong>
+        <small>найди фигуру как можно быстрее</small>
+      </span>
+    </div>
+
+    <div class="hud__right">
+      <div class="chip">
+        <span class="chip__label">Счёт</span>
+        <span class="chip__value" id="score">0</span>
+      </div>
+      <div class="chip chip--streak" id="streakChip">
+        <span class="chip__label">Серия</span>
+        <span class="chip__value"><span id="streak">0</span><span class="chip__x">×</span></span>
+      </div>
+      <div class="chip">
+        <span class="chip__label">Время</span>
+        <span class="chip__value" id="timeText">60</span>
+      </div>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Выключить звук" title="Звук">
+        <svg viewBox="0 0 24 24" class="icon-on"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" class="wave"/><path d="M19 6a8.5 8.5 0 0 1 0 12" class="wave"/></svg>
+        <svg viewBox="0 0 24 24" class="icon-off"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6" class="wave"/></svg>
+      </button>
+      <button class="icon-btn" id="pauseBtn" type="button" aria-label="Пауза" title="Пауза (Esc)">
+        <svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="timebar" aria-hidden="true">
+    <div class="timebar__fill" id="timeFill"></div>
+  </div>
+
+  <main class="board">
+
+    <section class="target" id="target" aria-live="polite">
+      <span class="target__label" id="targetLabel">Найди</span>
+      <span class="target__shape" id="targetShape"></span>
+      <span class="target__name" id="targetName"></span>
+    </section>
+
+    <div class="field-wrap">
+      <div class="field" id="field" role="group" aria-label="Поле с фигурами"></div>
+    </div>
+
+  </main>
+
+  <footer class="foot">
+    <span><kbd>Esc</kbd> — пауза</span>
+    <span><kbd>Пробел</kbd> — начать заново</span>
+  </footer>
+
+</div>
+
+<!-- Экран старта -->
+<div class="overlay overlay--visible" id="startScreen">
+  <div class="modal">
+    <span class="modal__eyebrow">Тренажёр внимания</span>
+    <h1 class="modal__title">Найди <em>одну</em> фигуру</h1>
+    <p class="modal__text">
+      Вверху указано, что нужно найти. Среди десятков похожих фигур отыщи
+      единственную подходящую по <b>форме</b> и <b>цвету</b> — пока идёт время.
+    </p>
+
+    <div class="levels" id="levels">
+      <button class="level" data-mode="easy" type="button">
+        <span class="level__name">Лёгкий</span>
+        <span class="level__meta">9 фигур · 60 сек</span>
+        <span class="level__best" data-best="easy">—</span>
+      </button>
+      <button class="level level--active" data-mode="medium" type="button">
+        <span class="level__name">Средний</span>
+        <span class="level__meta">16 фигур · 60 сек</span>
+        <span class="level__best" data-best="medium">—</span>
+      </button>
+      <button class="level" data-mode="hard" type="button">
+        <span class="level__name">Сложный</span>
+        <span class="level__meta">25 фигур · 50 сек</span>
+        <span class="level__best" data-best="hard">—</span>
+      </button>
+    </div>
+
+    <button class="btn btn--primary" id="startBtn" type="button">Начать</button>
+  </div>
+</div>
+
+<!-- Экран результата -->
+<div class="overlay" id="endScreen">
+  <div class="modal modal--result">
+    <span class="modal__eyebrow" id="endEyebrow">Время вышло</span>
+    <h2 class="modal__title">Результат</h2>
+
+    <div class="score-big">
+      <span id="finalScore">0</span>
+      <small>очков</small>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-item">
+        <span class="result-item__value" id="statCorrect">0</span>
+        <span class="result-item__label">найдено</span>
+      </div>
+      <div class="result-item">
+        <span class="result-item__value" id="statWrong">0</span>
+        <span class="result-item__label">ошибок</span>
+      </div>
+      <div class="result-item">
+        <span class="result-item__value" id="statAcc">0%</span>
+        <span class="result-item__label">точность</span>
+      </div>
+      <div class="result-item">
+        <span class="result-item__value" id="statSpeed">—</span>
+        <span class="result-item__label">среднее время</span>
+      </div>
+    </div>
+
+    <p class="record" id="recordLine"></p>
+
+    <div class="modal__actions">
+      <button class="btn btn--primary" id="againBtn" type="button">Ещё раз</button>
+      <button class="btn" id="menuBtn" type="button">Другой уровень</button>
+    </div>
+  </div>
+</div>
+
+<!-- Экран паузы -->
+<div class="overlay" id="pauseScreen">
+  <div class="modal modal--small">
+    <h2 class="modal__title">Пауза</h2>
+    <p class="modal__text">Таймер остановлен. Отдохни немного.</p>
+    <button class="btn btn--primary" id="resumeBtn" type="button">Продолжить</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
